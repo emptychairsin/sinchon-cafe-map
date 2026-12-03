@@ -111,7 +111,7 @@ html.pip body{padding:0}html.pip .card{width:100%;height:100vh;min-height:0;bord
 
 <script>
 {
-const START=7,END=24,PX=1,TOP=12,COLORS=['c1','c2','c3','c4','c5'];
+let START=8,END=22;const PX=1,TOP=12,COLORS=['c1','c2','c3','c4','c5'];
 const SAMPLE=[['09:00','10:30','전공 수업','c2'],['10:30','11:00','카페로 이동','c5'],['11:00','12:30','과제 마무리','c1'],['12:30','13:30','점심','c3'],['13:30','15:30','시험공부 1회독','c4'],['15:30','15:50','쉬기','c5'],['15:50','18:00','기출 풀기','c4'],['18:00','19:00','저녁','c3'],['19:00','21:00','팀플 회의','c2'],['21:00','23:00','틀린 문제 복습','c1']].map(([s,e,n,c])=>({s,e,n,c}));
 let plans;
 try{plans=JSON.parse(localStorage.getItem('dayplan2'))}catch(e){}
@@ -123,9 +123,10 @@ const fmt=n=>{n=Math.max(0,Math.round(n));const h=Math.floor(n/60),mi=n%60;retur
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
 const isOk=p=>p.d===today();
+const me=p=>m(p.e)||1440;
 const y=min=>(min-START*60)*PX+TOP;
-const H=y(END*60);
-const grid=$('grid');grid.style.height=H+24+'px';
+let H;const grid=$('grid');
+function fitRange(){const h=new Date().getHours();START=Math.min(8,h,...plans.map(p=>Math.floor(m(p.s)/60)));END=Math.max(22,h+1,...plans.map(p=>Math.ceil(me(p)/60)));H=y(END*60);grid.style.height=H+24+'px'}
 let editing=-1;
 
 /* original chick: round body, sprout on head, triangle beak, rosy cheeks */
@@ -136,9 +137,10 @@ const CHICK=()=>`<div class="bob"><img src="${charSrc}" alt=""></div>`;
 
 function drawGrid(){
   plans.sort((a,b)=>m(a.s)-m(b.s));
+  fitRange();
   let h=`<div class="spine" style="top:${TOP}px;height:${H-TOP}px"></div>`;
   for(let i=START;i<=END;i+=2)h+=`<div class="hr" style="top:${y(i*60)}px"><span>${String(i%24).padStart(2,'0')}:00</span></div>`;
-  plans.forEach((p,i)=>{const t=y(m(p.s)),ht=Math.max(22,(m(p.e)-m(p.s))*PX-4),c=esc(p.c),dur=m(p.e)-m(p.s);
+  plans.forEach((p,i)=>{const t=y(m(p.s)),ht=Math.max(22,(me(p)-m(p.s))*PX-4),c=esc(p.c),dur=me(p)-m(p.s);
     h+=`<button class="cap" data-i="${i}" aria-label="${esc(p.n)}" style="top:${t+2}px;height:${ht}px;background:var(--${c})"><i style="background:var(--${c.replace('c','d')})"></i></button>`;
     h+=`<button class="txt ${ht<44?'short':''}" data-i="${i}" style="top:${t+2+Math.min(ht/2,30)}px;transform:translateY(-50%)">${ht<44?`<b>${esc(p.n)}</b><em>${esc(p.s)}–${esc(p.e)}</em>`:`<em>${esc(p.s)}–${esc(p.e)} (${fmt(dur)})</em><b>${esc(p.n)}</b>`}</button>`;
     h+=`<button class="chk" data-c="${i}" aria-label="${esc(p.n)} 완료" style="top:${t+2+Math.min(ht/2,30)}px"></button>`});
@@ -152,16 +154,17 @@ function tick(){
   const hm=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
   $('clock').textContent=hm;
   $('date').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`;
+  if(now<START*60||now>END*60){drawGrid();return}
   const c=Math.min(Math.max(now,START*60),END*60),ny=y(c);
   $('nowtag').style.top=ny+'px';$('nowtag').textContent=hm;
   $('chick').style.top=(ny-64)+'px';
-  const cur=plans.find(p=>m(p.s)<=now&&now<m(p.e)),nx=plans.find(p=>m(p.s)>now);
-  document.querySelectorAll('.cap').forEach(b=>{const p=plans[b.dataset.i],f=Math.min(1,Math.max(0,(now-m(p.s))/(m(p.e)-m(p.s))));b.firstChild.style.height=f*100+'%';b.classList.toggle('on',p===cur)});
+  const cur=plans.find(p=>m(p.s)<=now&&now<me(p)),nx=plans.find(p=>m(p.s)>now);
+  document.querySelectorAll('.cap').forEach(b=>{const p=plans[b.dataset.i],f=Math.min(1,Math.max(0,(now-m(p.s))/(me(p)-m(p.s))));b.firstChild.style.height=f*100+'%';b.classList.toggle('on',p===cur)});
   document.querySelectorAll('.chk').forEach(b=>{const p=plans[b.dataset.c];b.classList.toggle('on',isOk(p));b.setAttribute('aria-pressed',isOk(p))});
   $('cnt').textContent=`완료 ${plans.filter(isOk).length}/${plans.length}`;
-  document.querySelectorAll('.txt').forEach(b=>{const p=plans[b.dataset.i];b.classList.toggle('done',m(p.e)<=now);b.classList.toggle('ok',isOk(p));b.classList.toggle('on',p===cur)});
+  document.querySelectorAll('.txt').forEach(b=>{const p=plans[b.dataset.i];b.classList.toggle('done',me(p)<=now);b.classList.toggle('ok',isOk(p));b.classList.toggle('on',p===cur)});
   const bub=$('bubble');
-  if(cur){$('cur').textContent=cur.n;$('left').innerHTML=`<b>${fmt(m(cur.e)-now)}</b> 남음`;bub.textContent=`${Math.ceil(m(cur.e)-now)}분 남았어`}
+  if(cur){$('cur').textContent=cur.n;$('left').innerHTML=`<b>${fmt(me(cur)-now)}</b> 남음`;bub.textContent=`${Math.ceil(me(cur)-now)}분 남았어`}
   else{$('cur').textContent=nx?'빈 시간':'오늘 계획 끝';$('left').textContent=nx?`${fmt(m(nx.s)-now)} 뒤 시작`:'수고했어요';bub.textContent=nx?'쉬는 중':'잘 자'}
   bub.hidden=true;
   $('next').textContent=nx?`다음 ${nx.s} ${nx.n}`:'';
@@ -185,9 +188,8 @@ $('form').addEventListener('submit',e=>{
   e.preventDefault();
   const p={n:$('fName').value.trim(),s:$('fStart').value,e:$('fEnd').value,c:(document.querySelector('[name=col]:checked')||{}).value||'c1'};
   if(!p.n||!p.s||!p.e){$('fErr').textContent='할 일과 시간을 넣어 주세요';return}
-  if(m(p.e)<=m(p.s)){$('fErr').textContent='끝나는 시간이 시작보다 늦어야 해요';return}
-  if(m(p.s)<START*60){$('fErr').textContent=`${START}시부터 넣을 수 있어요`;return}
-  const clash=plans.find((q,j)=>j!==editing&&m(q.s)<m(p.e)&&m(p.s)<m(q.e));
+  if(me(p)<=m(p.s)){$('fErr').textContent='끝나는 시간이 시작보다 늦어야 해요';return}
+  const clash=plans.find((q,j)=>j!==editing&&m(q.s)<me(p)&&m(p.s)<me(q));
   if(clash){$('fErr').textContent=`${clash.s}–${clash.e} ${clash.n}과 겹쳐요`;return}
   if(editing>=0){p.d=plans[editing].d;plans[editing]=p}else plans.push(p);
   save();closeForm();drawGrid();
