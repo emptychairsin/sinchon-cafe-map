@@ -27,9 +27,9 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 [hidden]{display:none!important}
-body{background-color:#f6dde3;background-image:radial-gradient(circle,#3b2420 4.5px,transparent 5.5px),radial-gradient(circle,#3b2420 4.5px,transparent 5.5px);background-size:52px 46px;background-position:0 0,26px 23px;background-attachment:fixed;color:var(--ink);font:15px/1.5 Pretendard,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip;padding-block:24px 32px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.card{position:relative;width:320px;max-width:100%;margin:0 auto;background:var(--card);border-radius:24px;box-shadow:0 1px 0 var(--line),0 10px 30px rgba(0,0,0,.07);overflow:hidden;display:flex;flex-direction:column;height:min(860px,calc(100svh - 56px));min-height:560px}
-.head{padding:18px 20px 14px;border-bottom:1px solid var(--line)}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip;padding-block:24px 32px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.card{position:relative;width:320px;max-width:100%;margin:0 auto;background-color:#f6dde3;background-image:radial-gradient(circle,#3b2420 3px,transparent 3.8px),radial-gradient(circle,#3b2420 3px,transparent 3.8px);background-size:36px 32px;background-position:0 0,18px 16px;background-attachment:local;border-radius:24px;box-shadow:0 1px 0 var(--line),0 10px 30px rgba(0,0,0,.07);overflow:hidden;display:flex;flex-direction:column;height:min(860px,calc(100svh - 56px));min-height:560px}
+.head{margin:10px 10px 0;padding:14px 16px 12px;background:var(--card);border-radius:16px;box-shadow:0 2px 8px rgba(59,36,32,.08)}
 .top{display:flex;justify-content:space-between;align-items:baseline}
 .clock{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
 .date{font-size:13px;color:var(--mute)}
@@ -39,12 +39,12 @@ body{background-color:#f6dde3;background-image:radial-gradient(circle,#3b2420 4.
 .tl{position:relative;flex:1;overflow-y:auto;scrollbar-width:thin}
 .grid{position:relative}
 .hr{position:absolute;left:0;right:0;height:0}
-.hr span{position:absolute;left:12px;top:-8px;font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
-.spine{position:absolute;left:79px;width:0;border-left:2px dotted var(--line)}
-.cap{position:absolute;left:62px;width:36px;border-radius:18px;overflow:hidden;cursor:pointer;border:0;padding:0}
+.hr span{position:absolute;left:8px;top:-9px;font-size:11px;color:var(--mute);background:var(--card);padding:0 5px;border-radius:6px;font-variant-numeric:tabular-nums}
+.spine{position:absolute;left:79px;width:0;border-left:2px dotted #c9a9b0}
+.cap{position:absolute;left:62px;width:36px;border-radius:18px;overflow:hidden;cursor:pointer;border:2px solid var(--card);padding:0}
 .cap i{position:absolute;left:0;right:0;top:0;transition:height .8s}
 .cap.on{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--now)}
-.txt{position:absolute;left:110px;right:46px;cursor:pointer;border:0;background:none;padding:0;text-align:left;color:var(--ink);font-family:inherit;line-height:1.3}
+.txt{position:absolute;left:106px;right:44px;width:fit-content;max-width:calc(100% - 150px);cursor:pointer;border:0;background:var(--card);padding:4px 9px;border-radius:10px;box-shadow:0 1px 4px rgba(59,36,32,.08);text-align:left;color:var(--ink);font-family:inherit;line-height:1.3}
 .txt em{display:block;font-style:normal;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .txt b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .txt.done b{color:var(--mute);font-weight:500}
@@ -63,14 +63,14 @@ body{background-color:#f6dde3;background-image:radial-gradient(circle,#3b2420 4.
 .chick{position:absolute;left:46px;width:68px;height:68px;pointer-events:none;transition:top .8s;z-index:3}
 .chick .bob{width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center}
 .chick img{height:62px;width:auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
-.pick{font-size:12px;color:var(--mute);display:flex;justify-content:center;gap:14px;padding:0 0 10px}
+.pick{font-size:12px;color:var(--mute);display:flex;justify-content:center;gap:14px;margin:0 10px 10px;padding:0 0 10px;background:var(--card);border-radius:0 0 16px 16px;flex-wrap:wrap}
 .pick button{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:0}
 .pick label{cursor:pointer;text-decoration:underline}
 .bob{animation:bob 1.6s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-3px) rotate(3deg)}}
 .bubble{position:absolute;left:58px;top:-14px;background:var(--ink);color:var(--card);font-size:12px;font-weight:600;padding:3px 8px;border-radius:10px;white-space:nowrap}
-.nowtag{position:absolute;left:12px;font-size:11px;font-weight:700;color:var(--now);transform:translateY(-50%);background:var(--card);font-variant-numeric:tabular-nums;transition:top .8s;z-index:2}
-.foot{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+.nowtag{position:absolute;left:8px;padding:0 5px;border-radius:6px;font-size:11px;font-weight:700;color:var(--now);transform:translateY(-50%);background:var(--card);font-variant-numeric:tabular-nums;transition:top .8s;z-index:2}
+.foot{display:flex;gap:8px;margin:0 10px;padding:10px;background:var(--card);border-radius:16px 16px 0 0}
 .btn{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
 .btn.pri{background:var(--ink);color:var(--card);border-color:var(--ink)}
 form{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;z-index:5;background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.14);padding:18px 18px 16px;display:grid;gap:10px}
@@ -97,8 +97,27 @@ form input[type=text],form input[type=time],form input[type=number]{font:16px in
 .err{color:var(--now);font-size:13px;min-height:1em}
 .note{font-size:12px;color:var(--mute);text-align:center;margin:14px auto 0;width:fit-content;max-width:100%;background:var(--card);padding:4px 12px;border-radius:999px}
 @media(prefers-reduced-motion:reduce){.bob{animation:none}.cap i,.chick,.nowtag{transition:none}}
-@media(max-width:440px){body{padding:10px}.card{width:100%;height:calc(100svh - 20px);min-height:0;border-radius:18px}.note{display:none}}
-html.pip body{padding:10px}html.pip .card{width:100%;height:calc(100vh - 20px);min-height:0;border-radius:18px}html.pip #pipBtn{display:none}
+@media(max-width:440px){body{padding:0}.card{width:100%;height:100svh;min-height:0;border-radius:0}.note{display:none}}
+html.pip body{padding:0}html.pip .card{width:100%;height:100vh;min-height:0;border-radius:0}html.pip #pipBtn{display:none}
+/* compact: small laptop widget window */
+.fab{display:none}
+.card.compact .head{padding:10px 12px 9px;margin:8px 8px 0;border-radius:14px}
+.card.compact .clock{font-size:26px}
+.card.compact .date{font-size:11px}.card.compact .cnt{font-size:11px}
+.card.compact .cur{font-size:14px;margin-top:4px}
+.card.compact .meta{font-size:12px}
+.card.compact .foot,.card.compact .pick{display:none}
+.card.compact .hr span,.card.compact .nowtag{left:5px;font-size:10px}
+.card.compact .spine{left:61px}
+.card.compact .cap{left:49px;width:26px}
+.card.compact .cap.pt{left:55px;width:14px}
+.card.compact .txt{left:84px;right:36px;max-width:calc(100% - 122px);padding:3px 7px}
+.card.compact .txt b{font-size:13px}.card.compact .txt em{font-size:11px}
+.card.compact .chk{right:9px;width:20px;height:20px;border-radius:6px}
+.card.compact .chick{left:36px;width:52px;height:52px}
+.card.compact .chick img{height:48px}
+.card.compact .fab{display:grid;place-items:center;position:absolute;right:10px;bottom:10px;width:36px;height:36px;border-radius:50%;border:0;background:var(--ink);color:var(--card);font:600 22px/1 inherit;font-family:inherit;cursor:pointer;z-index:4;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.card.compact form{padding:12px}
 </style>
 </head>
 <body>
@@ -121,6 +140,7 @@ html.pip body{padding:10px}html.pip .card{width:100%;height:calc(100vh - 20px);m
     <div class="err" id="fErr"></div>
     <div class="acts"><button type="button" class="btn" id="fDel">삭제</button><button type="button" class="btn" id="fCancel">취소</button><button class="btn pri">저장</button></div>
   </form>
+  <button class="fab" id="fab" aria-label="계획 추가">+</button>
   <div class="foot" id="foot"><button class="btn" id="reset">예시로</button><button class="btn pri" id="add">계획 추가</button></div>
   <div class="pick" id="pickRow"><label for="charFile">캐릭터 사진 바꾸기</label><button type="button" id="charReset">기본 병아리로</button><button type="button" id="pipBtn" hidden>항상 위 작은 창</button><input type="file" id="charFile" accept="image/*" multiple hidden></div>
 </section>
@@ -129,14 +149,14 @@ html.pip body{padding:10px}html.pip .card{width:100%;height:calc(100vh - 20px);m
 <script>
 {
 const m=t=>{const[h,mi]=t.split(':').map(Number);return h*60+mi};
-let START=8,END=22;const PX=1,TOP=76,COLORS=['c1','c2','c3','c4','c5'];
+let START=8,END=22,PX=1,TOP=76;const COLORS=['c1','c2','c3','c4','c5'];
 const SAMPLE=[['07:30','07:30','기상','c3'],['09:00','10:30','전공 수업','c2'],['10:30','11:00','카페로 이동','c5'],['11:00','12:30','과제 마무리','c1'],['12:30','13:30','점심','c3'],['13:30','15:30','시험공부 1회독','c4'],['15:30','15:50','쉬기','c5'],['15:50','18:00','기출 풀기','c4'],['18:00','19:00','저녁','c3'],['19:00','21:00','팀플 회의','c2'],['21:00','23:00','틀린 문제 복습','c1']].map(([s,e,n,c],i)=>({s,t:m(e)-m(s),n,c,k:i%4}));
 let plans;
 try{plans=JSON.parse(localStorage.getItem('dayplan3')||localStorage.getItem('dayplan2'))}catch(e){}
 if(!Array.isArray(plans))plans=SAMPLE.map(p=>({...p}));
 plans.forEach((p,i)=>{if(p.t==null)p.t=p.e?((m(p.e)||1440)-m(p.s)):60;delete p.e;if(p.k==null)p.k=i%4});
 const save=()=>{try{localStorage.setItem('dayplan3',JSON.stringify(plans))}catch(e){}};
-const $=id=>document.getElementById(id);
+let ROOTDOC=document;const $=id=>ROOTDOC.getElementById(id);
 const fmt=n=>{n=Math.max(0,Math.round(n));const h=Math.floor(n/60),mi=n%60;return h?`${h}시간${mi?` ${mi}분`:''}`:`${mi}분`};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
@@ -180,13 +200,13 @@ function tick(){
   if(now<START*60||now>END*60){drawGrid();return}
   const c=Math.min(Math.max(now,START*60),END*60),ny=y(c);
   $('nowtag').style.top=ny+'px';$('nowtag').textContent=hm;
-  $('chick').style.top=(ny-64)+'px';
+  $('chick').style.top=(ny-$('chick').offsetHeight+4)+'px';
   const cur=plans.find(p=>p.t&&m(p.s)<=now&&now<me(p)),nx=plans.find(p=>m(p.s)>now);
-  document.querySelectorAll('.cap').forEach(b=>{const p=plans[b.dataset.i];if(!p.t){b.classList.toggle('past',m(p.s)<=now);return}const f=Math.min(1,Math.max(0,(now-m(p.s))/p.t));b.firstChild.style.height=f*100+'%';b.classList.toggle('on',p===cur)});
+  ROOTDOC.querySelectorAll('.cap').forEach(b=>{const p=plans[b.dataset.i];if(!p.t){b.classList.toggle('past',m(p.s)<=now);return}const f=Math.min(1,Math.max(0,(now-m(p.s))/p.t));b.firstChild.style.height=f*100+'%';b.classList.toggle('on',p===cur)});
   const ci=$('chickImg'),src=charOf(cur);if(ci&&ci.getAttribute('src')!==src)ci.setAttribute('src',src);
-  document.querySelectorAll('.chk').forEach(b=>{const p=plans[b.dataset.c];b.classList.toggle('on',isOk(p));b.setAttribute('aria-pressed',isOk(p))});
+  ROOTDOC.querySelectorAll('.chk').forEach(b=>{const p=plans[b.dataset.c];b.classList.toggle('on',isOk(p));b.setAttribute('aria-pressed',isOk(p))});
   $('cnt').textContent=`완료 ${plans.filter(isOk).length}/${plans.length}`;
-  document.querySelectorAll('.txt').forEach(b=>{const p=plans[b.dataset.i];b.classList.toggle('done',p.t?me(p)<=now:m(p.s)<=now);b.classList.toggle('ok',isOk(p));b.classList.toggle('on',p===cur)});
+  ROOTDOC.querySelectorAll('.txt').forEach(b=>{const p=plans[b.dataset.i];b.classList.toggle('done',p.t?me(p)<=now:m(p.s)<=now);b.classList.toggle('ok',isOk(p));b.classList.toggle('on',p===cur)});
   const bub=$('bubble');
   if(cur){$('cur').textContent=cur.n;$('left').innerHTML=`<b>${fmt(me(cur)-now)}</b> 남음`;bub.textContent=`${Math.ceil(me(cur)-now)}분 남았어`}
   else{$('cur').textContent=nx?'빈 시간':'오늘 계획 끝';$('left').textContent=nx?`${fmt(m(nx.s)-now)} 뒤 시작`:'수고했어요';bub.textContent=nx?'쉬는 중':'잘 자'}
@@ -195,7 +215,7 @@ function tick(){
 }
 
 const DURS=[[0,'시간 없음'],[10,'10분'],[30,'30분'],[60,'1시간'],[90,'1시간 30분'],[120,'2시간'],[180,'3시간']];
-function syncDur(){const v=+$('fDur').value||0;document.querySelectorAll('#durs button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v));const st=$('fStart').value;$('fEndTxt').textContent=st?(v?`${hm(m(st)+v)}에 끝나요`:'시작 시각에 표시만 돼요'):''}
+function syncDur(){const v=+$('fDur').value||0;ROOTDOC.querySelectorAll('#durs button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v));const st=$('fStart').value;$('fEndTxt').textContent=st?(v?`${hm(m(st)+v)}에 끝나요`:'시작 시각에 표시만 돼요'):''}
 function openForm(i){
   editing=i;const p=i>=0?plans[i]:(()=>{const h=Math.min(22,new Date().getHours()+1);return{s:`${String(h).padStart(2,'0')}:00`,t:60,n:'',c:'c1',k:plans.length%chars.length}})();
   $('fName').value=p.n;$('fStart').value=p.s;$('fDur').value=p.t||0;
@@ -213,12 +233,13 @@ const closeForm=()=>{$('form').hidden=true;$('foot').hidden=false;$('pickRow').h
 
 grid.addEventListener('click',e=>{const k=e.target.closest('.chk');if(k){const p=plans[k.dataset.c];p.d=isOk(p)?null:today();save();tick();return}const b=e.target.closest('.cap,.txt');if(b)openForm(+b.dataset.i)});
 $('add').onclick=()=>openForm(-1);
+$('fab').onclick=()=>openForm(-1);
 $('fCancel').onclick=closeForm;
 $('fDel').onclick=()=>{plans.splice(editing,1);save();closeForm();drawGrid()};
 $('reset').onclick=()=>{plans=SAMPLE.map(p=>({...p}));save();drawGrid()};
 $('form').addEventListener('submit',e=>{
   e.preventDefault();
-  const p={n:$('fName').value.trim(),s:$('fStart').value,t:Math.max(0,Math.round(+$('fDur').value||0)),c:(document.querySelector('[name=col]:checked')||{}).value||'c1',k:+((document.querySelector('[name=pose]:checked')||{}).value||0)};
+  const p={n:$('fName').value.trim(),s:$('fStart').value,t:Math.max(0,Math.round(+$('fDur').value||0)),c:(ROOTDOC.querySelector('[name=col]:checked')||{}).value||'c1',k:+((ROOTDOC.querySelector('[name=pose]:checked')||{}).value||0)};
   if(!p.n||!p.s){$('fErr').textContent='할 일과 시작 시간을 넣어 주세요';return}
   if(me(p)>1440){$('fErr').textContent='자정을 넘어가지 않게 해 주세요';return}
   const clash=p.t&&plans.find((q,j)=>j!==editing&&q.t&&m(q.s)<me(p)&&m(p.s)<me(q));
@@ -231,21 +252,25 @@ const shrink=file=>new Promise(res=>{const rd=new FileReader();rd.onload=()=>{co
 $('charFile').addEventListener('change',async e=>{const fs=[...e.target.files].slice(0,8);if(!fs.length)return;const out=(await Promise.all(fs.map(shrink))).filter(Boolean);if(!out.length)return;chars=out;try{localStorage.setItem('dayplanChars',JSON.stringify(out))}catch(e){}e.target.value='';drawGrid()});
 $('charReset').onclick=()=>{chars=BASE_CHARS;try{localStorage.removeItem('dayplanChars')}catch(e){}drawGrid()};
 const card=document.querySelector('.card'),home=document.createComment('card');card.before(home);
+let forceCompact=null;
+function applyCompact(){const w=card.ownerDocument.defaultView;const c=forceCompact??(w.innerWidth<=300||w.innerHeight<=560);if(c!==card.classList.contains('compact')||PX!==(c?.8:1)){card.classList.toggle('compact',c);PX=c?.8:1;TOP=c?62:76;drawGrid();scrollToNow()}}
+window.addEventListener('resize',applyCompact);
+window.setCompact=v=>{forceCompact=v;applyCompact()};
 let pipWin=null;
 if('documentPictureInPicture' in window)$('pipBtn').hidden=false;
 $('pipBtn').onclick=async()=>{
   if(pipWin)return;
-  try{pipWin=await documentPictureInPicture.requestWindow({width:330,height:720})}catch(e){pipWin=null;return}
+  try{pipWin=await documentPictureInPicture.requestWindow({width:260,height:440})}catch(e){pipWin=null;return}
   const d=pipWin.document,font=new URL('PretendardVariable.woff2',location.href).href;
   document.querySelectorAll('style').forEach(st=>{const c=d.createElement('style');c.textContent=st.textContent.replace('url("PretendardVariable.woff2")',`url("${font}")`);d.head.append(c)});
   d.title='하루 시간표';d.documentElement.classList.add('pip');
-  d.body.append(card);
-  pipWin.addEventListener('pagehide',()=>{home.after(card);pipWin=null});
+  ROOTDOC=d;d.body.append(card);pipWin.addEventListener('resize',applyCompact);applyCompact();
+  pipWin.addEventListener('pagehide',()=>{ROOTDOC=document;home.after(card);pipWin=null;applyCompact()});
 };
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 drawGrid();
-const nm=new Date().getHours()*60+new Date().getMinutes();
-$('tl').scrollTop=Math.max(0,y(Math.min(Math.max(nm,START*60),END*60))-200);
+function scrollToNow(){const nm=new Date().getHours()*60+new Date().getMinutes();$('tl').scrollTop=Math.max(0,y(Math.min(Math.max(nm,START*60),END*60))-(card.classList.contains('compact')?110:200))}
+scrollToNow();applyCompact();
 setInterval(tick,15000);
 }
 </script>
