@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>하루 시간표</title>
+<meta name="theme-color" content="#ecebe8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="하루 시간표">
+<style>
+@font-face{font-family:Pretendard;src:url("PretendardVariable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+/* VOICE everyday, cute study companion
+   IDEA an hourglass strip: the day fills from the top like warm honey, a little chick rides the edge downward
+   PICTURE the tall time column with the filled part, plan labels beside it, the chick standing on "now"
+   COLOUR light grey ground, card off-white, honey yellow fill, clay accent for now
+   TYPE Pretendard (fallback Noto Sans KR)
+   LAYOUT one tall narrow widget (like a desktop side widget), centred; same on phone */
+:root{color-scheme:light dark;
+--bg:light-dark(#ecebe8,#191918);--card:light-dark(#fafaf8,#242422);--ink:light-dark(#1d1d1b,#ecebe7);--mute:light-dark(#8a8984,#8f8e88);
+--line:light-dark(#e6e5e1,#34332f);--now:#d97757;--fill:light-dark(#f8e7a2,#5a4c1c);--fill2:light-dark(#f3d76b,#7a6524);
+--c1:light-dark(#e3ecdf,#2f3a2c);--c2:light-dark(#e0e8f1,#2b3542);--c3:light-dark(#f4e9d8,#433827);--c4:light-dark(#ebe4f2,#383244);--c5:light-dark(#ecebe7,#34332f);
+--d1:#9cc28a;--d2:#8fb0d6;--d3:#e8b46e;--d4:#b59fd6;--d5:#b9b6ad}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Pretendard,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip;padding-block:24px 32px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.card{width:320px;max-width:100%;margin:0 auto;background:var(--card);border-radius:24px;box-shadow:0 1px 0 var(--line),0 10px 30px rgba(0,0,0,.07);overflow:hidden;display:flex;flex-direction:column;height:min(860px,calc(100svh - 56px));min-height:560px}
+.head{padding:18px 20px 14px;border-bottom:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:baseline}
+.clock{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.date{font-size:13px;color:var(--mute)}
+.cur{margin-top:10px;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);gap:8px;margin-top:2px}
+.meta b{color:var(--ink);font-weight:600}
+.tl{position:relative;flex:1;overflow-y:auto;scrollbar-width:thin}
+.grid{position:relative}
+.hr{position:absolute;left:0;right:0;height:0}
+.hr span{position:absolute;left:12px;top:-8px;font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+.spine{position:absolute;left:79px;width:0;border-left:2px dotted var(--line)}
+.cap{position:absolute;left:62px;width:36px;border-radius:18px;overflow:hidden;cursor:pointer;border:0;padding:0}
+.cap i{position:absolute;left:0;right:0;top:0;transition:height .8s}
+.cap.on{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--now)}
+.txt{position:absolute;left:110px;right:46px;cursor:pointer;border:0;background:none;padding:0;text-align:left;color:var(--ink);font-family:inherit;line-height:1.3}
+.txt em{display:block;font-style:normal;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.txt b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.txt.done b{color:var(--mute);font-weight:500}
+.txt.ok b{text-decoration:line-through;color:var(--mute);font-weight:500}
+.chk{position:absolute;right:14px;width:24px;height:24px;border-radius:7px;border:1.5px solid color-mix(in srgb,var(--mute),transparent 30%);background:var(--card);transform:translateY(-50%);cursor:pointer;padding:0;display:grid;place-items:center}
+.chk:hover{border-color:var(--ink)}
+.chk.on{background:var(--now);border-color:var(--now)}
+.chk.on::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.chk:focus-visible{outline:2px solid var(--now);outline-offset:2px}
+.cnt{font-size:12px;color:var(--mute);text-align:right;margin-top:2px}
+.txt.on b{color:var(--ink);font-weight:700}
+.txt.short b{display:inline;margin-right:6px}
+.txt.short em{display:inline}
+.txt small{font-size:12px;color:var(--now);font-weight:600}
+.cap:focus-visible,.txt:focus-visible,.btn:focus-visible{outline:2px solid var(--now);outline-offset:2px}
+.chick{position:absolute;left:46px;width:68px;height:68px;pointer-events:none;transition:top .8s;z-index:3}
+.chick .bob{width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.chick img{height:62px;width:auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+.pick{font-size:12px;color:var(--mute);display:flex;justify-content:center;gap:14px;padding:0 0 10px}
+.pick button{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.pick label{cursor:pointer;text-decoration:underline}
+.bob{animation:bob 1.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-3px) rotate(3deg)}}
+.bubble{position:absolute;left:58px;top:-14px;background:var(--ink);color:var(--card);font-size:12px;font-weight:600;padding:3px 8px;border-radius:10px;white-space:nowrap}
+.nowtag{position:absolute;left:12px;font-size:11px;font-weight:700;color:var(--now);transform:translateY(-50%);background:var(--card);font-variant-numeric:tabular-nums;transition:top .8s;z-index:2}
+.foot{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+.btn{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--card);border-color:var(--ink)}
+form{padding:14px 18px 16px;border-top:1px solid var(--line);display:grid;gap:10px}
+form label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+form input[type=text],form input[type=time]{font:16px inherit;font-family:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.sw{display:flex;gap:8px}
+.sw input{appearance:none;width:28px;height:28px;border-radius:50%;margin:0;cursor:pointer;border:2px solid transparent}
+.sw input:checked{border-color:var(--ink)}
+.acts{display:flex;gap:8px}
+.err{color:var(--now);font-size:13px;min-height:1em}
+.note{font-size:12px;color:var(--mute);text-align:center;margin-top:14px}
+@media(prefers-reduced-motion:reduce){.bob{animation:none}.cap i,.chick,.nowtag{transition:none}}
+@media(max-width:440px){body{padding:0}.card{width:100%;height:100svh;min-height:0;border-radius:0;box-shadow:none}.note{display:none}}
+html.pip body{padding:0}html.pip .card{width:100%;height:100vh;min-height:0;border-radius:0;box-shadow:none}html.pip #pipBtn{display:none}
+</style>
+</head>
+<body>
+
+<section class="card" aria-label="하루 시간표">
+  <div class="head">
+    <div class="top"><div class="clock" id="clock">--:--</div><div><div class="date" id="date"></div><div class="cnt" id="cnt"></div></div></div>
+    <div class="cur" id="cur">지금 계획 없음</div>
+    <div class="meta"><span id="left"></span><span id="next"></span></div>
+  </div>
+  <div class="tl" id="tl"><div class="grid" id="grid"></div></div>
+  <form id="form" hidden>
+    <label>할 일<input type="text" id="fName" placeholder="예: 경영통계 시험공부" maxlength="30" required></label>
+    <div class="row"><label>시작<input type="time" id="fStart" required></label><label>끝<input type="time" id="fEnd" required></label></div>
+    <div class="sw" id="fColor" role="radiogroup" aria-label="색"></div>
+    <div class="err" id="fErr"></div>
+    <div class="acts"><button type="button" class="btn" id="fDel">삭제</button><button type="button" class="btn" id="fCancel">취소</button><button class="btn pri">저장</button></div>
+  </form>
+  <div class="foot" id="foot"><button class="btn" id="reset">예시로</button><button class="btn pri" id="add">계획 추가</button></div>
+  <div class="pick" id="pickRow"><label for="charFile">캐릭터 사진 바꾸기</label><button type="button" id="charReset">기본 병아리로</button><button type="button" id="pipBtn" hidden>항상 위 작은 창</button><input type="file" id="charFile" accept="image/*" hidden></div>
+</section>
+<div class="note">예시 하루가 들어 있어요. 칸을 누르면 고칠 수 있어요.</div>
+
+<script>
+{
+const START=7,END=24,PX=1,TOP=12,COLORS=['c1','c2','c3','c4','c5'];
+const SAMPLE=[['09:00','10:30','전공 수업','c2'],['10:30','11:00','카페로 이동','c5'],['11:00','12:30','과제 마무리','c1'],['12:30','13:30','점심','c3'],['13:30','15:30','시험공부 1회독','c4'],['15:30','15:50','쉬기','c5'],['15:50','18:00','기출 풀기','c4'],['18:00','19:00','저녁','c3'],['19:00','21:00','팀플 회의','c2'],['21:00','23:00','틀린 문제 복습','c1']].map(([s,e,n,c])=>({s,e,n,c}));
+let plans;
+try{plans=JSON.parse(localStorage.getItem('dayplan2'))}catch(e){}
+if(!Array.isArray(plans))plans=SAMPLE.map(p=>({...p}));
+const save=()=>{try{localStorage.setItem('dayplan2',JSON.stringify(plans))}catch(e){}};
+const $=id=>document.getElementById(id);
+const m=t=>{const[h,mi]=t.split(':').map(Number);return h*60+mi};
+const fmt=n=>{n=Math.max(0,Math.round(n));const h=Math.floor(n/60),mi=n%60;return h?`${h}시간${mi?` ${mi}분`:''}`:`${mi}분`};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
+const isOk=p=>p.d===today();
+const y=min=>(min-START*60)*PX+TOP;
+const H=y(END*60);
+const grid=$('grid');grid.style.height=H+24+'px';
+let editing=-1;
+
+/* original chick: round body, sprout on head, triangle beak, rosy cheeks */
+const DEF_CHAR='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2068%2068%22%3E%3Cpath%20d%3D%22M27%2060v5M41%2060v5M24%2065h7M38%2065h7%22%20stroke%3D%22%23e8893a%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M34%2012c-14%200-23%2011-23%2025%200%2014%209%2024%2023%2024s23-10%2023-24c0-14-9-25-23-25z%22%20fill%3D%22%23ffd93b%22%20stroke%3D%22%234a3a2a%22%20stroke-width%3D%222.4%22/%3E%3Cpath%20d%3D%22M12%2040c-4%201-6%204-5%207%203%200%206-2%207-4%22%20fill%3D%22%23ffd93b%22%20stroke%3D%22%234a3a2a%22%20stroke-width%3D%222.2%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M56%2040c4%201%206%204%205%207-3%200-6-2-7-4%22%20fill%3D%22%23ffd93b%22%20stroke%3D%22%234a3a2a%22%20stroke-width%3D%222.2%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M34%2012c0-4%201-7%204-9M38%203c3-1%206%200%207%202-3%202-6%201-7-2z%22%20fill%3D%22%238fc36b%22%20stroke%3D%22%234a3a2a%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2233%22%20r%3D%222.6%22%20fill%3D%22%233a2a1e%22/%3E%3Ccircle%20cx%3D%2242%22%20cy%3D%2233%22%20r%3D%222.6%22%20fill%3D%22%233a2a1e%22/%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%2232%22%20r%3D%22.8%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2243%22%20cy%3D%2232%22%20r%3D%22.8%22%20fill%3D%22%23fff%22/%3E%3Cellipse%20cx%3D%2221%22%20cy%3D%2240%22%20rx%3D%223.6%22%20ry%3D%222.2%22%20fill%3D%22%23ff9e8a%22%20opacity%3D%22.7%22/%3E%3Cellipse%20cx%3D%2247%22%20cy%3D%2240%22%20rx%3D%223.6%22%20ry%3D%222.2%22%20fill%3D%22%23ff9e8a%22%20opacity%3D%22.7%22/%3E%3Cpath%20d%3D%22M30%2037l4%205%204-5z%22%20fill%3D%22%23f39a3c%22%20stroke%3D%22%234a3a2a%22%20stroke-width%3D%221.8%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E';
+let charSrc=DEF_CHAR;
+try{charSrc=localStorage.getItem('dayplanChar')||charSrc}catch(e){}
+const CHICK=()=>`<div class="bob"><img src="${charSrc}" alt=""></div>`;
+
+function drawGrid(){
+  plans.sort((a,b)=>m(a.s)-m(b.s));
+  let h=`<div class="spine" style="top:${TOP}px;height:${H-TOP}px"></div>`;
+  for(let i=START;i<=END;i+=2)h+=`<div class="hr" style="top:${y(i*60)}px"><span>${String(i%24).padStart(2,'0')}:00</span></div>`;
+  plans.forEach((p,i)=>{const t=y(m(p.s)),ht=Math.max(22,(m(p.e)-m(p.s))*PX-4),c=esc(p.c),dur=m(p.e)-m(p.s);
+    h+=`<button class="cap" data-i="${i}" aria-label="${esc(p.n)}" style="top:${t+2}px;height:${ht}px;background:var(--${c})"><i style="background:var(--${c.replace('c','d')})"></i></button>`;
+    h+=`<button class="txt ${ht<44?'short':''}" data-i="${i}" style="top:${t+2+Math.min(ht/2,30)}px;transform:translateY(-50%)">${ht<44?`<b>${esc(p.n)}</b><em>${esc(p.s)}–${esc(p.e)}</em>`:`<em>${esc(p.s)}–${esc(p.e)} (${fmt(dur)})</em><b>${esc(p.n)}</b>`}</button>`;
+    h+=`<button class="chk" data-c="${i}" aria-label="${esc(p.n)} 완료" style="top:${t+2+Math.min(ht/2,30)}px"></button>`});
+  h+=`<div class="nowtag" id="nowtag"></div><div class="chick" id="chick">${CHICK()}<span class="bubble" id="bubble" hidden></span></div>`;
+  grid.innerHTML=h;
+  tick();
+}
+
+function tick(){
+  const d=new Date(),now=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;
+  const hm=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  $('clock').textContent=hm;
+  $('date').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`;
+  const c=Math.min(Math.max(now,START*60),END*60),ny=y(c);
+  $('nowtag').style.top=ny+'px';$('nowtag').textContent=hm;
+  $('chick').style.top=(ny-64)+'px';
+  const cur=plans.find(p=>m(p.s)<=now&&now<m(p.e)),nx=plans.find(p=>m(p.s)>now);
+  document.querySelectorAll('.cap').forEach(b=>{const p=plans[b.dataset.i],f=Math.min(1,Math.max(0,(now-m(p.s))/(m(p.e)-m(p.s))));b.firstChild.style.height=f*100+'%';b.classList.toggle('on',p===cur)});
+  document.querySelectorAll('.chk').forEach(b=>{const p=plans[b.dataset.c];b.classList.toggle('on',isOk(p));b.setAttribute('aria-pressed',isOk(p))});
+  $('cnt').textContent=`완료 ${plans.filter(isOk).length}/${plans.length}`;
+  document.querySelectorAll('.txt').forEach(b=>{const p=plans[b.dataset.i];b.classList.toggle('done',m(p.e)<=now);b.classList.toggle('ok',isOk(p));b.classList.toggle('on',p===cur)});
+  const bub=$('bubble');
+  if(cur){$('cur').textContent=cur.n;$('left').innerHTML=`<b>${fmt(m(cur.e)-now)}</b> 남음`;bub.textContent=`${Math.ceil(m(cur.e)-now)}분 남았어`}
+  else{$('cur').textContent=nx?'빈 시간':'오늘 계획 끝';$('left').textContent=nx?`${fmt(m(nx.s)-now)} 뒤 시작`:'수고했어요';bub.textContent=nx?'쉬는 중':'잘 자'}
+  bub.hidden=true;
+  $('next').textContent=nx?`다음 ${nx.s} ${nx.n}`:'';
+}
+
+function openForm(i){
+  editing=i;const p=i>=0?plans[i]:(()=>{const h=Math.min(22,new Date().getHours()+1);return{s:`${String(h).padStart(2,'0')}:00`,e:`${String(h+1).padStart(2,'0')}:00`,n:'',c:'c1'}})();
+  $('fName').value=p.n;$('fStart').value=p.s;$('fEnd').value=p.e;
+  $('fColor').innerHTML=COLORS.map(c=>`<input type="radio" name="col" value="${c}" aria-label="색 ${c}" style="background:var(--${c})" ${c===p.c?'checked':''}>`).join('');
+  $('fDel').hidden=i<0;$('fErr').textContent='';
+  $('form').hidden=false;$('foot').hidden=true;$('fName').focus();
+}
+const closeForm=()=>{$('form').hidden=true;$('foot').hidden=false;editing=-1};
+
+grid.addEventListener('click',e=>{const k=e.target.closest('.chk');if(k){const p=plans[k.dataset.c];p.d=isOk(p)?null:today();save();tick();return}const b=e.target.closest('.cap,.txt');if(b)openForm(+b.dataset.i)});
+$('add').onclick=()=>openForm(-1);
+$('fCancel').onclick=closeForm;
+$('fDel').onclick=()=>{plans.splice(editing,1);save();closeForm();drawGrid()};
+$('reset').onclick=()=>{plans=SAMPLE.map(p=>({...p}));save();drawGrid()};
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const p={n:$('fName').value.trim(),s:$('fStart').value,e:$('fEnd').value,c:(document.querySelector('[name=col]:checked')||{}).value||'c1'};
+  if(!p.n||!p.s||!p.e){$('fErr').textContent='할 일과 시간을 넣어 주세요';return}
+  if(m(p.e)<=m(p.s)){$('fErr').textContent='끝나는 시간이 시작보다 늦어야 해요';return}
+  if(m(p.s)<START*60){$('fErr').textContent=`${START}시부터 넣을 수 있어요`;return}
+  const clash=plans.find((q,j)=>j!==editing&&m(q.s)<m(p.e)&&m(p.s)<m(q.e));
+  if(clash){$('fErr').textContent=`${clash.s}–${clash.e} ${clash.n}과 겹쳐요`;return}
+  if(editing>=0){p.d=plans[editing].d;plans[editing]=p}else plans.push(p);
+  save();closeForm();drawGrid();
+});
+
+$('charFile').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),k=160/Math.max(img.width,img.height);c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);charSrc=c.toDataURL('image/png');try{localStorage.setItem('dayplanChar',charSrc)}catch(e){}drawGrid()};img.src=rd.result};rd.readAsDataURL(file)});
+$('charReset').onclick=()=>{charSrc=DEF_CHAR;try{localStorage.removeItem('dayplanChar')}catch(e){}drawGrid()};
+const card=document.querySelector('.card'),home=document.createComment('card');card.before(home);
+let pipWin=null;
+if('documentPictureInPicture' in window)$('pipBtn').hidden=false;
+$('pipBtn').onclick=async()=>{
+  if(pipWin)return;
+  try{pipWin=await documentPictureInPicture.requestWindow({width:330,height:720})}catch(e){pipWin=null;return}
+  const d=pipWin.document,font=new URL('PretendardVariable.woff2',location.href).href;
+  document.querySelectorAll('style').forEach(st=>{const c=d.createElement('style');c.textContent=st.textContent.replace('url("PretendardVariable.woff2")',`url("${font}")`);d.head.append(c)});
+  d.title='하루 시간표';d.documentElement.classList.add('pip');
+  d.body.append(card);
+  pipWin.addEventListener('pagehide',()=>{home.after(card);pipWin=null});
+};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+drawGrid();
+const nm=new Date().getHours()*60+new Date().getMinutes();
+$('tl').scrollTop=Math.max(0,y(Math.min(Math.max(nm,START*60),END*60))-200);
+setInterval(tick,15000);
+}
+</script>
+</body>
+</html>
