@@ -97,8 +97,10 @@ form input[type=text],form input[type=time],form input[type=number]{font:16px in
 .err{color:var(--now);font-size:13px;min-height:1em}
 .note{font-size:12px;color:var(--mute);text-align:center;margin:14px auto 0;width:fit-content;max-width:100%;background:var(--card);padding:4px 12px;border-radius:999px}
 @media(prefers-reduced-motion:reduce){.bob{animation:none}.cap i,.chick,.nowtag{transition:none}}
-@media(max-width:440px){body{padding:0}.card{width:100%;height:100svh;min-height:0;border-radius:0}.note{display:none}}
+@media(max-width:440px),(display-mode:standalone){body{padding:0}.card{width:100%;height:100svh;min-height:0;border-radius:0}.note{display:none}}
 html.pip body{padding:0}html.pip .card{width:100%;height:100vh;min-height:0;border-radius:0}html.pip #pipBtn{display:none}
+.popped{max-width:300px;margin:80px auto;text-align:center;display:grid;gap:14px;color:var(--mute)}
+.popped p{margin:0}
 /* compact: small laptop widget window */
 .fab{display:none}
 .card.compact .head{padding:10px 12px 9px;margin:8px 8px 0;border-radius:14px}
@@ -122,6 +124,7 @@ html.pip body{padding:0}html.pip .card{width:100%;height:100vh;min-height:0;bord
 </head>
 <body>
 
+<div class="popped" id="popped" hidden><p>작은 창에 떠 있어요.<br>이 창은 내려두거나(⌘M) 그대로 둬도 돼요.</p><button class="btn pri" id="pipBack" type="button">여기로 다시 가져오기</button></div>
 <section class="card" aria-label="하루 시간표">
   <div class="head">
     <div class="top"><div class="clock" id="clock">--:--</div><div><div class="date" id="date"></div><div class="cnt" id="cnt"></div></div></div>
@@ -141,10 +144,9 @@ html.pip body{padding:0}html.pip .card{width:100%;height:100vh;min-height:0;bord
     <div class="acts"><button type="button" class="btn" id="fDel">삭제</button><button type="button" class="btn" id="fCancel">취소</button><button class="btn pri">저장</button></div>
   </form>
   <button class="fab" id="fab" aria-label="계획 추가">+</button>
-  <div class="foot" id="foot"><button class="btn" id="reset">예시로</button><button class="btn pri" id="add">계획 추가</button></div>
-  <div class="pick" id="pickRow"><label for="charFile">캐릭터 사진 바꾸기</label><button type="button" id="charReset">기본 병아리로</button><button type="button" id="pipBtn" hidden>항상 위 작은 창</button><input type="file" id="charFile" accept="image/*" multiple hidden></div>
+  <div class="foot" id="foot"><button class="btn" id="pipBtn" hidden>작은 창으로 띄우기</button><button class="btn pri" id="add">계획 추가</button></div>
+  <div class="pick" id="pickRow"><label for="charFile">캐릭터 사진 바꾸기</label><button type="button" id="charReset">기본 병아리로</button><button type="button" id="reset">예시로 되돌리기</button><input type="file" id="charFile" accept="image/*" multiple hidden></div>
 </section>
-<div class="note">예시 하루가 들어 있어요. 칸을 누르면 고칠 수 있어요.</div>
 
 <script>
 {
@@ -258,14 +260,15 @@ window.addEventListener('resize',applyCompact);
 window.setCompact=v=>{forceCompact=v;applyCompact()};
 let pipWin=null;
 if('documentPictureInPicture' in window)$('pipBtn').hidden=false;
+document.getElementById('pipBack').onclick=()=>pipWin&&pipWin.close();
 $('pipBtn').onclick=async()=>{
   if(pipWin)return;
-  try{pipWin=await documentPictureInPicture.requestWindow({width:260,height:440})}catch(e){pipWin=null;return}
+  try{pipWin=await documentPictureInPicture.requestWindow({width:250,height:420})}catch(e){pipWin=null;return}
   const d=pipWin.document,font=new URL('PretendardVariable.woff2',location.href).href;
   document.querySelectorAll('style').forEach(st=>{const c=d.createElement('style');c.textContent=st.textContent.replace('url("PretendardVariable.woff2")',`url("${font}")`);d.head.append(c)});
   d.title='하루 시간표';d.documentElement.classList.add('pip');
-  ROOTDOC=d;d.body.append(card);pipWin.addEventListener('resize',applyCompact);applyCompact();
-  pipWin.addEventListener('pagehide',()=>{ROOTDOC=document;home.after(card);pipWin=null;applyCompact()});
+  ROOTDOC=d;d.body.append(card);document.getElementById('popped').hidden=false;pipWin.addEventListener('resize',applyCompact);applyCompact();
+  pipWin.addEventListener('pagehide',()=>{ROOTDOC=document;home.after(card);pipWin=null;document.getElementById('popped').hidden=true;applyCompact()});
 };
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 drawGrid();
