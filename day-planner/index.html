@@ -101,6 +101,30 @@ form input[type=text],form input[type=time],form input[type=number]{font:16px in
 html.pip body{padding:0}html.pip .card{width:100%;height:100vh;min-height:0;border-radius:0}html.pip #pipBtn{display:none}
 .popped{max-width:300px;margin:80px auto;text-align:center;display:grid;gap:14px;color:var(--mute)}
 .popped p{margin:0}
+.dnav{display:grid;grid-template-columns:auto auto auto;align-items:center;justify-items:end;column-gap:2px}
+.dnav .cnt{grid-column:1/-1}
+.date{border:0;background:none;font:inherit;font-size:13px;color:var(--mute);cursor:pointer;padding:4px 2px;border-radius:6px}
+.date:hover{color:var(--ink);background:var(--bg)}
+.dbtn{border:0;background:none;color:var(--mute);font:600 18px/1 inherit;font-family:inherit;width:24px;height:26px;border-radius:7px;cursor:pointer}
+.dbtn:hover{background:var(--bg);color:var(--ink)}
+.todayBtn{margin-top:8px;border:0;background:var(--now);color:#fff;font:600 12px/1 inherit;font-family:inherit;padding:6px 10px;border-radius:999px;cursor:pointer}
+.empty{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:var(--card);padding:16px 18px;border-radius:16px;text-align:center;display:grid;gap:10px;width:min(240px,80%);box-shadow:0 2px 8px rgba(59,36,32,.1);font-size:14px}
+.empty p{margin:0}
+.grid.slideL{animation:slL .28s ease}.grid.slideR{animation:slR .28s ease}
+@keyframes slL{from{transform:translateX(40px);opacity:0}}@keyframes slR{from{transform:translateX(-40px);opacity:0}}
+.tl{touch-action:pan-y}
+.cal{position:absolute;left:10px;right:10px;top:10px;z-index:6;background:var(--card);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:12px}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:15px}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.calgrid span{font-size:11px;color:var(--mute);padding:4px 0}
+.calgrid button{position:relative;border:0;background:none;color:var(--ink);font:500 13px/1 inherit;font-family:inherit;aspect-ratio:1;border-radius:50%;cursor:pointer;font-variant-numeric:tabular-nums}
+.calgrid button:hover{background:var(--bg)}
+.calgrid button.has::after{content:"";position:absolute;left:50%;bottom:3px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--now)}
+.calgrid button.today{box-shadow:inset 0 0 0 1.5px var(--now)}
+.calgrid button.sel{background:var(--ink);color:var(--card)}
+.calgrid button.sel::after{background:var(--card)}
+.calfoot{display:flex;gap:8px;margin-top:8px}
+.calfoot .btn{min-height:36px}
 /* compact: small laptop widget window */
 .fab{display:none}
 .card.compact .head{padding:10px 12px 9px;margin:8px 8px 0;border-radius:14px}
@@ -127,11 +151,13 @@ html.pip body{padding:0}html.pip .card{width:100%;height:100vh;min-height:0;bord
 <div class="popped" id="popped" hidden><p>작은 창에 떠 있어요.<br>이 창은 내려두거나(⌘M) 그대로 둬도 돼요.</p><button class="btn pri" id="pipBack" type="button">여기로 다시 가져오기</button></div>
 <section class="card" aria-label="하루 시간표">
   <div class="head">
-    <div class="top"><div class="clock" id="clock">--:--</div><div><div class="date" id="date"></div><div class="cnt" id="cnt"></div></div></div>
+    <div class="top"><div class="clock" id="clock">--:--</div><div class="dnav"><button type="button" class="dbtn" id="prevDay" aria-label="전날">‹</button><button type="button" class="date" id="date" aria-label="달력 열기"></button><button type="button" class="dbtn" id="nextDay" aria-label="다음날">›</button><div class="cnt" id="cnt"></div></div></div>
+    <button type="button" class="todayBtn" id="todayBtn" hidden>오늘로 돌아가기</button>
     <div class="cur" id="cur">지금 계획 없음</div>
     <div class="meta"><span id="left"></span><span id="next"></span></div>
   </div>
-  <div class="tl" id="tl"><div class="grid" id="grid"></div></div>
+  <div class="tl" id="tl"><div class="grid" id="grid"></div><div class="empty" id="empty" hidden><p>이 날은 아직 계획이 없어요.</p><button type="button" class="btn" id="copyPrev">전날 계획 그대로 가져오기</button></div></div>
+  <div class="cal" id="cal" hidden><div class="calhead"><button type="button" class="dbtn" id="calPrev" aria-label="이전 달">‹</button><b id="calTitle"></b><button type="button" class="dbtn" id="calNext" aria-label="다음 달">›</button></div><div class="calgrid" id="calGrid"></div><div class="calfoot"><button type="button" class="btn" id="calToday">오늘</button><button type="button" class="btn" id="calClose">닫기</button></div></div>
   <form id="form" hidden>
     <label>할 일<input type="text" id="fName" placeholder="예: 경영통계 시험공부" maxlength="30" required></label>
     <label>시작 시간<input type="time" id="fStart" required></label>
@@ -153,22 +179,33 @@ html.pip body{padding:0}html.pip .card{width:100%;height:100vh;min-height:0;bord
 const m=t=>{const[h,mi]=t.split(':').map(Number);return h*60+mi};
 let START=8,END=22,PX=1,TOP=76;const COLORS=['c1','c2','c3','c4','c5'];
 const SAMPLE=[['07:30','07:30','기상','c3'],['09:00','10:30','전공 수업','c2'],['10:30','11:00','카페로 이동','c5'],['11:00','12:30','과제 마무리','c1'],['12:30','13:30','점심','c3'],['13:30','15:30','시험공부 1회독','c4'],['15:30','15:50','쉬기','c5'],['15:50','18:00','기출 풀기','c4'],['18:00','19:00','저녁','c3'],['19:00','21:00','팀플 회의','c2'],['21:00','23:00','틀린 문제 복습','c1']].map(([s,e,n,c],i)=>({s,t:m(e)-m(s),n,c,k:i%4}));
-let plans;
-try{plans=JSON.parse(localStorage.getItem('dayplan3')||localStorage.getItem('dayplan2'))}catch(e){}
-if(!Array.isArray(plans))plans=SAMPLE.map(p=>({...p}));
-plans.forEach((p,i)=>{if(p.t==null)p.t=p.e?((m(p.e)||1440)-m(p.s)):60;delete p.e;if(p.k==null)p.k=i%4});
-const save=()=>{try{localStorage.setItem('dayplan3',JSON.stringify(plans))}catch(e){}};
+const keyOf=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+const dateOf=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+const shiftKey=(k,n)=>{const d=dateOf(k);d.setDate(d.getDate()+n);return keyOf(d)};
+let store=null;
+try{store=JSON.parse(localStorage.getItem('dayplan4'))}catch(e){}
+if(!store||typeof store!=='object'||Array.isArray(store)){
+  let old=null;try{old=JSON.parse(localStorage.getItem('dayplan3')||localStorage.getItem('dayplan2'))}catch(e){}
+  if(!Array.isArray(old))old=SAMPLE.map(p=>({...p}));
+  const tk=keyOf(new Date());
+  old.forEach((p,i)=>{if(p.t==null)p.t=p.e?((m(p.e)||1440)-m(p.s)):60;delete p.e;if(p.k==null)p.k=i%4;p.ok=p.d===tk;delete p.d});
+  store={[tk]:old};
+}
+let view=keyOf(new Date()),lastToday=view;
+let plans=store[view]||(store[view]=[]);
+const setView=k=>{view=k;plans=store[view]||(store[view]=[])};
+const save=()=>{Object.keys(store).forEach(k=>{if(!store[k].length&&k!==view)delete store[k]});try{localStorage.setItem('dayplan4',JSON.stringify(store))}catch(e){}};
 let ROOTDOC=document;const $=id=>ROOTDOC.getElementById(id);
 const fmt=n=>{n=Math.max(0,Math.round(n));const h=Math.floor(n/60),mi=n%60;return h?`${h}시간${mi?` ${mi}분`:''}`:`${mi}분`};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
-const isOk=p=>p.d===today();
+const isOk=p=>!!p.ok;
+const rel=()=>{const t=keyOf(new Date());if(view===t)return 0;return dateOf(view)<dateOf(t)?-1:1};
 const me=p=>m(p.s)+(p.t||0);
 const hm=n=>`${String(Math.floor(n/60)%24).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;
 const pe=p=>hm(me(p));
 const y=min=>(min-START*60)*PX+TOP;
 let H;const grid=$('grid');
-function fitRange(){const h=new Date().getHours();START=Math.min(8,Math.max(0,h-1),...plans.map(p=>Math.floor(m(p.s)/60)));END=Math.max(22,h+1,...plans.map(p=>Math.ceil(me(p)/60)));H=y(END*60);grid.style.height=H+24+'px'}
+function fitRange(){const h=rel()===0?new Date().getHours():8;START=Math.min(8,Math.max(0,h-1),...plans.map(p=>Math.floor(m(p.s)/60)));END=Math.max(22,h+1,...plans.map(p=>Math.ceil(me(p)/60)));H=y(END*60);grid.style.height=H+24+'px'}
 let editing=-1;
 
 /* original chick: round body, sprout on head, triangle beak, rosy cheeks */
@@ -195,12 +232,18 @@ function drawGrid(){
 }
 
 function tick(){
-  const d=new Date(),now=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;
+  const d=new Date(),tk=keyOf(d);
+  if(tk!==lastToday){if(view===lastToday)setView(tk);lastToday=tk;drawGrid();return}
+  const R=rel(),real=d.getHours()*60+d.getMinutes()+d.getSeconds()/60,now=R===0?real:R<0?1441:-1;
   const hm=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
   $('clock').textContent=hm;
-  $('date').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`;
-  if(now<START*60||now>END*60){drawGrid();return}
-  const c=Math.min(Math.max(now,START*60),END*60),ny=y(c);
+  const vd=dateOf(view);
+  $('date').textContent=`${vd.getMonth()+1}월 ${vd.getDate()}일 ${'일월화수목금토'[vd.getDay()]}요일`;
+  $('todayBtn').hidden=R===0;
+  $('chick').hidden=R!==0;$('nowtag').hidden=R!==0;
+  $('empty').hidden=plans.length>0;
+  if(R===0&&(now<START*60||now>END*60)){drawGrid();return}
+  const c=Math.min(Math.max(real,START*60),END*60),ny=y(c);
   $('nowtag').style.top=ny+'px';$('nowtag').textContent=hm;
   $('chick').style.top=(ny-$('chick').offsetHeight+4)+'px';
   const cur=plans.find(p=>p.t&&m(p.s)<=now&&now<me(p)),nx=plans.find(p=>m(p.s)>now);
@@ -214,6 +257,7 @@ function tick(){
   else{$('cur').textContent=nx?'빈 시간':'오늘 계획 끝';$('left').textContent=nx?`${fmt(m(nx.s)-now)} 뒤 시작`:'수고했어요';bub.textContent=nx?'쉬는 중':'잘 자'}
   bub.hidden=true;
   $('next').textContent=nx?`다음 ${nx.s} ${nx.n}`:'';
+  if(R!==0){$('cur').textContent=R<0?'지난 날':'다가올 날';$('left').textContent=`계획 ${plans.length}개`;$('next').textContent=plans[0]?`첫 일정 ${plans[0].s} ${plans[0].n}`:''}
 }
 
 const DURS=[[0,'시간 없음'],[10,'10분'],[30,'30분'],[60,'1시간'],[90,'1시간 30분'],[120,'2시간'],[180,'3시간']];
@@ -233,12 +277,12 @@ $('durs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){
 $('fDur').addEventListener('input',syncDur);$('fStart').addEventListener('input',syncDur);
 const closeForm=()=>{$('form').hidden=true;$('foot').hidden=false;$('pickRow').hidden=false;editing=-1};
 
-grid.addEventListener('click',e=>{const k=e.target.closest('.chk');if(k){const p=plans[k.dataset.c];p.d=isOk(p)?null:today();save();tick();return}const b=e.target.closest('.cap,.txt');if(b)openForm(+b.dataset.i)});
+grid.addEventListener('click',e=>{const k=e.target.closest('.chk');if(k){const p=plans[k.dataset.c];p.ok=!p.ok;save();tick();return}const b=e.target.closest('.cap,.txt');if(b)openForm(+b.dataset.i)});
 $('add').onclick=()=>openForm(-1);
 $('fab').onclick=()=>openForm(-1);
 $('fCancel').onclick=closeForm;
 $('fDel').onclick=()=>{plans.splice(editing,1);save();closeForm();drawGrid()};
-$('reset').onclick=()=>{plans=SAMPLE.map(p=>({...p}));save();drawGrid()};
+$('reset').onclick=()=>{store[view]=plans=SAMPLE.map(p=>({...p}));save();drawGrid()};
 $('form').addEventListener('submit',e=>{
   e.preventDefault();
   const p={n:$('fName').value.trim(),s:$('fStart').value,t:Math.max(0,Math.round(+$('fDur').value||0)),c:(ROOTDOC.querySelector('[name=col]:checked')||{}).value||'c1',k:+((ROOTDOC.querySelector('[name=pose]:checked')||{}).value||0)};
@@ -246,7 +290,7 @@ $('form').addEventListener('submit',e=>{
   if(me(p)>1440){$('fErr').textContent='자정을 넘어가지 않게 해 주세요';return}
   const clash=p.t&&plans.find((q,j)=>j!==editing&&q.t&&m(q.s)<me(p)&&m(p.s)<me(q));
   if(clash){$('fErr').textContent=`${clash.s}–${pe(clash)} ${clash.n}과 겹쳐요`;return}
-  if(editing>=0){p.d=plans[editing].d;plans[editing]=p}else plans.push(p);
+  if(editing>=0){p.ok=plans[editing].ok;plans[editing]=p}else plans.push(p);
   save();closeForm();drawGrid();
 });
 
@@ -272,7 +316,29 @@ $('pipBtn').onclick=async()=>{
 };
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 drawGrid();
-function scrollToNow(){const nm=new Date().getHours()*60+new Date().getMinutes();$('tl').scrollTop=Math.max(0,y(Math.min(Math.max(nm,START*60),END*60))-(card.classList.contains('compact')?110:200))}
+function go(n,anim){setView(shiftKey(view,n));save();drawGrid();scrollToNow();if(anim!==false){grid.classList.remove('slideL','slideR');void grid.offsetWidth;grid.classList.add(n>0?'slideL':'slideR')}}
+$('prevDay').onclick=()=>go(-1);$('nextDay').onclick=()=>go(1);
+$('todayBtn').onclick=()=>{setView(keyOf(new Date()));drawGrid();scrollToNow()};
+$('copyPrev').onclick=()=>{let k=view,src=null;for(let i=0;i<60&&!src;i++){k=shiftKey(k,-1);if(store[k]&&store[k].length)src=store[k]}if(!src)return;store[view]=plans=src.map(p=>({...p,ok:false}));save();drawGrid()};
+{let sx=0,sy=0,on=false;const tl=$('tl');
+tl.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;sx=e.clientX;sy=e.clientY;on=true});
+tl.addEventListener('pointerup',e=>{if(!on)return;on=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)});
+tl.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
+tl.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){on=false;go(dx<0?1:-1)}},{passive:true});
+let acc=0,lock=0;tl.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();if(Date.now()<lock)return;acc+=e.deltaX;if(Math.abs(acc)>90){go(acc>0?1:-1);acc=0;lock=Date.now()+700}},{passive:false});}
+let calM=null;
+function drawCal(){const y0=calM.getFullYear(),m0=calM.getMonth(),first=new Date(y0,m0,1).getDay(),n=new Date(y0,m0+1,0).getDate(),tk=keyOf(new Date());
+  $('calTitle').textContent=`${y0}년 ${m0+1}월`;
+  let h='일월화수목금토'.split('').map(w=>`<span>${w}</span>`).join('')+'<i></i>'.repeat(first);
+  for(let d=1;d<=n;d++){const k=`${y0}-${m0+1}-${d}`;h+=`<button type="button" data-k="${k}" class="${store[k]&&store[k].length?'has':''} ${k===tk?'today':''} ${k===view?'sel':''}">${d}</button>`}
+  $('calGrid').innerHTML=h}
+$('date').onclick=()=>{const c=$('cal');if(!c.hidden){c.hidden=true;return}calM=dateOf(view);calM.setDate(1);drawCal();c.hidden=false};
+$('calPrev').onclick=()=>{calM.setMonth(calM.getMonth()-1);drawCal()};
+$('calNext').onclick=()=>{calM.setMonth(calM.getMonth()+1);drawCal()};
+$('calClose').onclick=()=>{$('cal').hidden=true};
+$('calToday').onclick=()=>{$('cal').hidden=true;setView(keyOf(new Date()));drawGrid();scrollToNow()};
+$('calGrid').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;$('cal').hidden=true;setView(b.dataset.k);save();drawGrid();scrollToNow()});
+function scrollToNow(){const nm=rel()===0?new Date().getHours()*60+new Date().getMinutes():(plans[0]?m(plans[0].s):480);$('tl').scrollTop=Math.max(0,y(Math.min(Math.max(nm,START*60),END*60))-(card.classList.contains('compact')?110:200))}
 scrollToNow();applyCompact();
 setInterval(tick,15000);
 }
